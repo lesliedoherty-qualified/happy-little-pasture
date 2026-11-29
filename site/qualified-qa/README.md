@@ -4,7 +4,7 @@
 > notes. It was assembled from what Qualified production runs today, for an urgent fix.
 > Replace it with the next reviewed release when Qualified sends one.
 
-Generated: 2026-11-26
+Generated: 2026-11-28
 Team token: BCGYZamYC46SGX4H
 
 This package contains everything you need to self-host the Qualified widget without
@@ -23,15 +23,15 @@ package once and give each org's page its own token.
 
 ```
 LOCAL-UNRELEASED-qai-6672.zip
-├── qualified-6e882fe9.js       ← Qualified widget JS bundle
-├── qualified-938256af.css      ← Widget CSS (fonts point to ./fonts/)
-├── qualified-head-4517ae6b.js  ← Head scripts bundle (docking, sentinel, etc.)
+├── qualified-a75a7772.js       ← Qualified widget JS bundle
+├── qualified-69d5d431.css      ← Widget CSS (fonts point to ./fonts/)
+├── qualified-head-e574c1db.js  ← Head scripts bundle (docking, sentinel, etc.)
 ├── daily/                                       ← Voice/calling runtime bundles (loaded by the widget)
 │   ├── audio-processor-bundle.js
 │   ├── call-machine-object-bundle.js
-├── qualified-6e882fe9.unminified.js  ← Unminified copy (debugging only, do not host)
-├── qualified-938256af.unminified.css  ← Unminified copy (debugging only, do not host)
-├── qualified-head-4517ae6b.unminified.js  ← Unminified copy (debugging only, do not host)
+├── qualified-a75a7772.unminified.js  ← Unminified copy (debugging only, do not host)
+├── qualified-69d5d431.unminified.css  ← Unminified copy (debugging only, do not host)
+├── qualified-head-e574c1db.unminified.js  ← Unminified copy (debugging only, do not host)
 ├── daily/call-machine-object-bundle.unminified.js  ← Unminified copy (debugging only, do not host)
 ├── daily/audio-processor-bundle.unminified.js  ← Unminified copy (debugging only, do not host)
 ├── fonts/                                       ← 38 Inter font files (woff + woff2)
@@ -70,9 +70,9 @@ Place all files in a single publicly accessible directory. Example:
 
 ```
 https://assets.your-company.com/qualified/
-  qualified-6e882fe9.js
-  qualified-938256af.css
-  qualified-head-4517ae6b.js
+  qualified-a75a7772.js
+  qualified-69d5d431.css
+  qualified-head-e574c1db.js
   daily/
     audio-processor-bundle.js
     call-machine-object-bundle.js
@@ -185,7 +185,7 @@ Add these tags to your HTML `<head>`. Keep the filenames exactly as shown from t
 
 ```html
 <!-- 1. Load head scripts FIRST in <head>, synchronously, before the widget queue -->
-<script src="https://assets.your-company.com/qualified/qualified-head-4517ae6b.js" type="text/javascript"></script>
+<script src="https://assets.your-company.com/qualified/qualified-head-e574c1db.js" type="text/javascript"></script>
 <script type="text/javascript">
   // Prevents CLS (Cumulative Layout Shift) with pinned messenger mode (master README options)
   qualified.docking.init({"defaultDocked":true,"showSkeleton":true});
@@ -198,7 +198,7 @@ Add these tags to your HTML `<head>`. Keep the filenames exactly as shown from t
 <link rel="preload"
       as="style"
       data-q-stylesheet
-      href="https://assets.your-company.com/qualified/qualified-938256af.css">
+      href="https://assets.your-company.com/qualified/qualified-69d5d431.css">
 
 <!-- 3. Initialize the widget queue -->
 <script>
@@ -213,7 +213,7 @@ qualified('initialize', 'BCGYZamYC46SGX4H');
 </script>
 
 <!-- 4. Load the widget JS last -->
-<script async src="https://assets.your-company.com/qualified/qualified-6e882fe9.js"></script>
+<script async src="https://assets.your-company.com/qualified/qualified-a75a7772.js"></script>
 ```
 
 **Important:** keep the `data-q-stylesheet` attribute on the stylesheet `<link>` tag exactly as shown above.
@@ -244,7 +244,7 @@ Skip cross-origin stylesheets only for actual CORS issues.
 
 **Important:** the `daily/` folder must sit beside the widget JS bundle.
 
-The widget resolves `daily/` relative to `qualified-6e882fe9.js` and hands that folder to
+The widget resolves `daily/` relative to `qualified-a75a7772.js` and hands that folder to
 the calling runtime, which loads both files from it by exact name. You do not reference them
 directly in your page — just ensure the folder is served at the same base path as the widget JS
 file, with both files inside it.
@@ -255,7 +255,7 @@ it surfaces as a failure partway into a live call. Verify by placing a test call
 deploying, not just by loading the page.
 
 If you do not use pinned messenger mode, you can omit step 3 and skip hosting
-`qualified-head-4517ae6b.js`.
+`qualified-head-e574c1db.js`.
 
 ---
 

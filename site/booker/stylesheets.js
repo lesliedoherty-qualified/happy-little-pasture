@@ -3,13 +3,13 @@ window.PASTURE_STYLESHEETS = {
   "default": "selfhosted",
   "selfhosted": {
     "label": "Self-hosted package",
-    "href": "../qualified-qa/qualified-938256af.css",
-    "source": "site/qualified-qa/qualified-938256af.css, exported 2026-11-26T00:06:39Z (widget build 2026-11-25T19:42:48.385Z)"
+    "href": "../qualified-qa/qualified-69d5d431.css",
+    "source": "site/qualified-qa/qualified-69d5d431.css, exported 2026-11-28T21:33:32Z (widget build 2026-11-28T20:50:45.731Z)"
   },
   "prod": {
     "label": "Prod",
     "href": "prod-panda.css",
-    "source": "https://js.qualified.com/packs/js/widget/preview/preact_component_renderer-82a91b14.js, production build 2026-11-25T23:45:34.728Z"
+    "source": "https://js.qualified.com/packs/js/widget/preview/preact_component_renderer-13efec93.js, production build 2026-11-27T22:24:52.445Z"
   },
   "local": {
     "label": "Local fireball capture",

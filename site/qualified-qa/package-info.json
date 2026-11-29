@@ -4,7 +4,7 @@
     "themes": [],
     "defaultTheme": {
       "layout": "pinned",
-      "startsOpened": true,
+      "startsOpened": false,
       "dockUnderHeader": false,
       "showSkeleton": true,
       "skipCrossOriginStylesheets": false
@@ -37,12 +37,12 @@
       }
     ]
   },
-  "exportedAt": "2026-11-26T00:06:39Z",
+  "exportedAt": "2026-11-28T21:33:32Z",
   "build": {
-    "builtAt": "2026-11-25T19:42:48.385Z",
+    "builtAt": "2026-11-28T20:50:45.731Z",
     "commitSha": null
   },
-  "js": "qualified-6e882fe9.js",
-  "css": "qualified-938256af.css",
-  "head": "qualified-head-4517ae6b.js"
+  "js": "qualified-a75a7772.js",
+  "css": "qualified-69d5d431.css",
+  "head": "qualified-head-e574c1db.js"
 }
