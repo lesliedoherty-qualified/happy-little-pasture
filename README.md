@@ -201,7 +201,15 @@ green for AlpacalpyseForce, and the brand blue for Hosted and the component page
 - **Components** is a disclosure button, not a link. Click, Enter or Space opens its list; Escape, a
   click outside or tabbing away closes it. The list is static HTML in every page (a manual
   `popover`), so it opens in the top layer, above a docked Piper, and moves nothing. The button
-  is highlighted on either of its pages. Below 860px the whole menu is hidden, as before.
+  is highlighted on either of its pages.
+- **Compact menu, below 1040px** (a page docked beside Piper rather than beneath the header, a
+  tablet or a phone): the links fold into a static **Menu** button at the right of the header, which
+  opens the whole menu as a top-layer dropdown above a docked Piper. Self-hosted, Offers and
+  Components open from inside it. Escape closes an open sub-menu, then the menu; so do a click
+  outside, tabbing away and a resize. Docking rewrites the `@media` rule to the docked page width, so
+  on a 1440px screen the docked page (1040px) keeps the full bar and a 1280px screen (880px) gets
+  the Menu button. [site/js/nav.js](site/js/nav.js) checks the button's CSS, not `matchMedia`,
+  which docking doesn't rewrite.
 - Generated pages are git-ignored. Off localhost (GitHub Pages) their menu links are disabled.
 - Names, H1s and eyebrows for the generated pages are in
   [scripts/self-hosted/pages.mjs](scripts/self-hosted/pages.mjs). Colours are the

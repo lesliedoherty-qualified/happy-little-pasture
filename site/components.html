@@ -91,7 +91,9 @@
           <img src="img/logo.svg" width="40" height="40" alt="" />
           <span>Llamalytics</span>
         </a>
-        <nav class="site-nav" aria-label="Test pages">
+        <!-- Below 1040px (a docked page, a tablet or a phone) the links fold into this menu (site/js/nav.js). -->
+        <button type="button" class="site-nav__burger" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="site-nav" id="site-nav" aria-label="Test pages">
           <div class="site-nav__links">
             <a href="./" data-nav="hosted">Hosted</a>
             <div class="site-nav__menu" data-nav-menu>

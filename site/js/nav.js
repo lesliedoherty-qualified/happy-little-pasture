@@ -9,7 +9,8 @@
 // - Booker lab: no Piper, so the switch is disabled.
 // - Off localhost (GitHub Pages): the self-hosted pages don't exist, so their links are disabled.
 // - Self-hosted and Components sub-menus (every page): show and hide the static list, a manual
-//   popover, and set the button's aria-expanded. Self-hosted holds the four self-hosted head
+//   popover, and set the button's aria-expanded. Below 1040px the Menu button opens the whole nav
+//   the same way, as a dropdown. Self-hosted holds the four self-hosted head
 //   installs (no init, with token, with params, with docking.init()). The list opens in the top layer, so opening it moves
 //   nothing and a docked Piper can't cover it.
 (function () {
@@ -98,6 +99,7 @@
   // Self-hosted, Components and Offers sub-menus: disclosures. Click toggles one; Escape, a click
   // outside, focus leaving it or a resize closes it. The button is marked current when one of its
   // items is (Offers' "None" doesn't count).
+  var closeSubMenus = [];
   document.querySelectorAll("[data-nav-menu]").forEach(function (menu) {
     var button = menu.querySelector("button[aria-controls]");
     if (button.getAttribute("aria-disabled") === "true") return;
@@ -136,7 +138,68 @@
     window.addEventListener("resize", function () {
       setOpen(false);
     });
+    closeSubMenus.push(function () {
+      setOpen(false);
+    });
   });
+
+  // Compact menu (below 1040px, see site.css): the Menu button opens the whole nav as a
+  // top-layer popover under it, above a docked Piper, and the sub-menus open from inside it.
+  // The nav only becomes a popover while it's open, so at full width it's the plain menu bar.
+  // Whether the compact menu applies comes from the button's own CSS, not matchMedia: docking
+  // rewrites the page's @media rules to the docked width, but not window.matchMedia.
+  (function () {
+    var burger = document.querySelector(".site-nav__burger");
+    var nav = burger && document.getElementById(burger.getAttribute("aria-controls"));
+    if (!nav) return;
+    function isOpen() {
+      return burger.getAttribute("aria-expanded") === "true";
+    }
+    function setOpen(open) {
+      if (open === isOpen()) return;
+      if (open && getComputedStyle(burger).display === "none") return;
+      burger.setAttribute("aria-expanded", String(open));
+      if (!open) {
+        closeSubMenus.forEach(function (close) {
+          close();
+        });
+        if (nav.matches(":popover-open")) nav.hidePopover();
+        nav.removeAttribute("popover");
+        nav.style.top = nav.style.left = "";
+        return;
+      }
+      nav.setAttribute("popover", "manual");
+      nav.showPopover();
+      // Under the button, right edges lined up, kept inside the viewport.
+      var box = burger.getBoundingClientRect();
+      nav.style.top = Math.round(box.bottom + 8) + "px";
+      nav.style.left = Math.round(Math.max(8, box.right - nav.offsetWidth)) + "px";
+    }
+    burger.addEventListener("click", function () {
+      setOpen(!isOpen());
+    });
+    // Escape closes an open sub-menu first (its own handler), then the menu.
+    document.addEventListener(
+      "keydown",
+      function (event) {
+        if (event.key !== "Escape" || !isOpen()) return;
+        if (nav.querySelector('.site-nav__toggle[aria-expanded="true"]')) return;
+        setOpen(false);
+        burger.focus();
+      },
+      true,
+    );
+    document.addEventListener("click", function (event) {
+      if (isOpen() && !nav.contains(event.target) && !burger.contains(event.target)) setOpen(false);
+    });
+    nav.addEventListener("focusout", function (event) {
+      var next = event.relatedTarget;
+      if (next && !nav.contains(next) && !burger.contains(next)) setOpen(false);
+    });
+    window.addEventListener("resize", function () {
+      setOpen(false);
+    });
+  })();
 
   var page = document.documentElement.getAttribute("data-page") || "";
   var servedLocally = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(window.location.hostname);

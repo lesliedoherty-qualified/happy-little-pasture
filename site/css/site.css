@@ -377,13 +377,110 @@ h3 {
   color: var(--paper);
 }
 
-@media (max-width: 860px) {
-  .site-nav {
+/* Compact menu, below 1040px: a docked page that isn't pinned beneath the header, a tablet or a
+   phone. The links fold into the static Menu button, and site/js/nav.js opens the nav as a
+   top-layer dropdown under it, above a docked Piper. Docking rewrites this @media rule to match
+   the docked page width, so it switches when Piper docks. The button is static HTML and the
+   header keeps its height, so switching moves nothing. */
+.site-nav__burger {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0 auto;
+  padding: 8px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Three bars that turn into an X while the menu is open. */
+.site-nav__burger::before {
+  content: "";
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+  box-shadow:
+    0 -5px 0 currentColor,
+    0 5px 0 currentColor;
+}
+
+.site-nav__burger[aria-expanded="true"]::before {
+  box-shadow: none;
+  background:
+    linear-gradient(45deg, transparent 45%, currentColor 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, currentColor 45% 55%, transparent 55%);
+  height: 16px;
+}
+
+.site-nav__burger:hover,
+.site-nav__burger[aria-expanded="true"] {
+  color: var(--purple);
+  border-color: currentColor;
+}
+
+.site-nav__burger:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1039.98px) {
+  .site-nav__burger {
+    display: inline-flex;
+  }
+  .site-nav:not(:popover-open) {
     display: none;
   }
-  .site-header__inner {
-    justify-content: space-between;
-  }
+}
+
+/* The open dropdown. Popovers are position: fixed in the top layer; nav.js sets top and left. */
+.site-nav:popover-open {
+  inset: auto;
+  margin: 0;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--header-h) - 16px);
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 8px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 30, 91, 0.16);
+}
+
+.site-nav:popover-open .site-nav__links {
+  flex-direction: column;
+  gap: 2px;
+  overflow: visible;
+}
+
+.site-nav:popover-open a,
+.site-nav:popover-open .site-nav__toggle {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.site-nav:popover-open a:hover,
+.site-nav:popover-open .site-nav__toggle:hover {
+  background: var(--cream);
+}
+
+/* The current page: the same soft row as the sub-menus, instead of the underline. */
+.site-nav:popover-open .site-nav__links > a[aria-current="page"],
+.site-nav:popover-open .site-nav__toggle[aria-current] {
+  text-decoration-line: none;
+  background: color-mix(in srgb, var(--lavender) 60%, transparent);
 }
 
 /* Page sub-menu ---------------------------------------------------------------- */
