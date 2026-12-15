@@ -1,6 +1,6 @@
 // Which Qualified environment this page loads Piper from.
 //
-// Pick one per page load with ?env=local or ?env=qa. Without ?env=, the page
+// Pick one per page load with ?env=local, ?env=qa (team 3) or ?env=642. Without ?env=, the page
 // uses `defaultEnv.localhost` when served from localhost and
 // `defaultEnv.hosted` everywhere else (GitHub Pages).
 //
@@ -13,6 +13,8 @@
 // tool, qualified.js answers it with an empty `;`, and it must not be
 // committed to this public repo.
 window.PASTURE_CONFIG = {
+  // Object.keys would put the numeric key "642" first.
+  environmentOrder: ["local", "qa", "642"],
   environments: {
     local: {
       label: "Local fireball, team 1 (QAI-6672 worktree)",
@@ -20,6 +22,11 @@ window.PASTURE_CONFIG = {
       token: "BCGYZamYC46SGX4H",
     },
     qa: {
+      label: "Private dev (QA), team 3 on app1.qualified-dev.com",
+      baseUrl: "https://app1.qualified-dev.com",
+      token: "NNKOBMxLzpLiFU4f",
+    },
+    "642": {
       label: "Private dev (QA), team 642 on app1.qualified-dev.com",
       baseUrl: "https://app1.qualified-dev.com",
       token: "oZmyapJibDbNgGvo",

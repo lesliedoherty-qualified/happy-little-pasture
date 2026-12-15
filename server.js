@@ -26,7 +26,8 @@ app.use(express.static(root, { etag: false, extensions: ["html"] }));
 app.listen(port, () => {
   console.log(`Happy little pasture: http://localhost:${port}`);
   console.log(`  local Piper: http://localhost:${port}/?env=local`);
-  console.log(`  QA Piper:    http://localhost:${port}/?env=qa`);
+  console.log(`  QA team 3:   http://localhost:${port}/?env=qa`);
+  console.log(`  Team 642:    http://localhost:${port}/?env=642`);
 });
 
 if (cdnPort) {

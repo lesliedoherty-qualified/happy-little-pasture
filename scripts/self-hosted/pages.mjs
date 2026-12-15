@@ -3,7 +3,7 @@
 // Booker lab are hand-written and keep their own copy.
 //
 // Every page is generated once per environment in site/config.js: `<file>.html` for local
-// fireball and `<file>.qa.html` for QA. Each install path is covered explicitly:
+// fireball, `<file>.qa.html` for team 3 and `<file>.642.html` for team 642. Each install path is covered explicitly:
 //   Hosted (index.html)  Qualified serves everything.
 //   Self-hosted          the customer serves the package from their own site.
 //   CDN host             the package is served from a CDN origin (a mock CDN, not production).
@@ -128,9 +128,9 @@ export const PAGES = {
 // Mock GTM container IDs, one per environment and docking placement.
 export const gtmContainerId = (env, gtmHead) => `GTM-PASTURE-${env.toUpperCase()}${gtmHead === "gtm" ? "-ALL" : ""}`;
 
-// publish: the QA version (<file>.qa.html) is committed and served by GitHub Pages. Only pages
+// publish: both QA versions are committed and served by GitHub Pages. Only pages
 //   whose files come from this site can work there; the test CDN and mock GTM run on localhost.
-export const isPublished = (id, env) => env === "qa" && PAGES[id]?.publish === true;
+export const isPublished = (id, env) => (env === "qa" || env === "642") && PAGES[id]?.publish === true;
 
 // The page each menu item opens on GitHub Pages, where only published QA pages exist.
 export const PUBLISHED_LANDING = {

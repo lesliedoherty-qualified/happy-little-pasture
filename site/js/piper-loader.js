@@ -4,7 +4,7 @@
 // hand-pasted install.
 //
 // Query parameters (all optional):
-//   env=local|qa            which environment in config.js
+//   env=local|qa|642        which environment in config.js
 //   host=<url>              override the environment's base URL
 //   token=<token>           override the environment's token
 //   install=snippet|head|head-token|recommended
@@ -39,7 +39,7 @@
   var status = {
     env: envName,
     envLabel: env.label || "(unknown environment)",
-    environments: Object.keys(cfg.environments),
+    environments: cfg.environmentOrder,
     installs: INSTALLS,
     baseUrl: baseUrl,
     token: token,

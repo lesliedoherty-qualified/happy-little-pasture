@@ -7,7 +7,7 @@
 //   switch environment.
 // - Generated pages: links are static, one file per environment; copied-init toggles are marked here.
 // - Booker lab: no Piper, so the switch is disabled.
-// - Off localhost (GitHub Pages): the self-hosted pages don't exist, so their links are disabled.
+// - Off localhost (GitHub Pages): only the two QA teams' published pages are available.
 // - Self-hosted and Components sub-menus (every page): show and hide the static list, a manual
 //   popover, and set the button's aria-expanded. Below 1040px the Menu button opens the whole nav
 //   the same way, as a dropdown. Self-hosted holds the four self-hosted head
@@ -202,6 +202,8 @@
   })();
 
   var page = document.documentElement.getAttribute("data-page") || "";
+  var status = window.PASTURE_STATUS || {};
+  var activeEnv = document.documentElement.getAttribute("data-env") || status.env;
   var servedLocally = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(window.location.hostname);
   var envSwitch = document.querySelector("[data-env-switch]");
   var envLinks = envSwitch ? envSwitch.querySelectorAll("[data-env]") : [];
@@ -217,7 +219,7 @@
   if (!servedLocally) {
     document.querySelectorAll("[data-local-only]").forEach(function (link) {
       var published = link.getAttribute("data-published");
-      if (published) link.setAttribute("href", published);
+      if (published) link.setAttribute("href", activeEnv === "642" ? published.replace(".qa.html", ".642.html") : published);
       else disable(link, "Local only: this page needs local fireball, the test CDN or the mock GTM on localhost.");
     });
   }
@@ -264,20 +266,21 @@
   }
 
   if (page === "hosted") {
-    var status = window.PASTURE_STATUS || {};
     var params = new URLSearchParams(window.location.search);
     envLinks.forEach(function (link) {
       var env = link.getAttribute("data-env");
       var next = new URLSearchParams(params);
       next.set("env", env);
+      next.delete("token");
+      next.delete("host");
       link.setAttribute("href", "./?" + next.toString());
       if (env === status.env) link.setAttribute("aria-current", "true");
       link.setAttribute("title", "Load Piper from " + env + (env === status.env ? " (current)" : ""));
     });
-    // Keep the other test pages in the same environment: page.html (local) or page.qa.html (QA).
-    if (status.env === "qa" && servedLocally) {
+    // The hosted template starts with local links; generated pages already link to their own team.
+    if ((activeEnv === "qa" || activeEnv === "642") && servedLocally) {
       document.querySelectorAll("[data-local-only][href]").forEach(function (link) {
-        link.setAttribute("href", link.getAttribute("href").replace(/(?<!\.qa)\.html$/, ".qa.html"));
+        link.setAttribute("href", link.getAttribute("href").replace(/\.html$/, "." + activeEnv + ".html"));
       });
     }
     // Local fireball isn't reachable from a published page.

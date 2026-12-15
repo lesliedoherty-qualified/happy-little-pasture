@@ -1,13 +1,14 @@
 // Builds the self-hosted and CDN-host test pages from site/index.html and the package that
 // npm run self-hosted copied into site/qualified/.
 //
-// For each environment in site/config.js (local, qa) it:
+// For the environments in site/config.js (local, qa, 642) it:
 //   - prepares the package: site/qualified/ is the local export as-is. site/qualified-qa/ is the
 //     same build with the widget's baked-in environment (bootstrap.start({...}): API, WebSocket
 //     and CDN hosts) swapped for QA's, the way a package downloaded from QA would be.
 //   - copies the CSS, JS and woff2 fonts to the two mock CDNs: cdn-test/<env>/ (served by
 //     server.js on its own origin, localhost:4601) and site/cdn/<env>/ (this site's /cdn/).
-//   - writes every page in pages.mjs: <file>.html (local) and <file>.qa.html (QA).
+//   - writes every page in pages.mjs: <file>.html (local), <file>.qa.html (team 3),
+//     <file>.642.html (team 642). The two QA teams share one package and CDN.
 //
 // The install block is copied verbatim from the package README (the HTML a customer pastes);
 // only the README's placeholder asset host and the team token change. That keeps View Source
@@ -23,7 +24,8 @@ const repo = fileURLToPath(new URL("../..", import.meta.url));
 const site = `${repo}site`;
 const pkg = `${site}/qualified`;
 const PLACEHOLDER_HOST = "https://assets.your-company.com/qualified/";
-const ENV_SUFFIX = { local: "", qa: ".qa" };
+const ENV_NAMES = { local: "Local", qa: "QA", "642": "642" };
+const packageEnv = (env) => env === "local" ? "local" : "qa";
 
 const fail = (message) => {
   console.error(message);
@@ -35,8 +37,8 @@ if (!existsSync(`${pkg}/README.md`)) fail(`No package at ${pkg}. Run npm run sel
 // Environments (base URL and team token) come from the same config.js the hosted page uses.
 const sandbox = { window: {} };
 vm.runInNewContext(readFileSync(`${site}/config.js`, "utf8"), sandbox);
-const environments = sandbox.window.PASTURE_CONFIG.environments;
-for (const env of Object.keys(ENV_SUFFIX)) if (!environments[env]?.token) fail(`config.js has no ${env} token.`);
+const { environments, environmentOrder } = sandbox.window.PASTURE_CONFIG;
+for (const env of environmentOrder) if (!environments[env]?.token) fail(`config.js has no ${env} token.`);
 
 const readme = readFileSync(`${pkg}/README.md`, "utf8");
 const intro = readme.indexOf("Add these tags to your HTML `<head>`");
@@ -96,7 +98,7 @@ const bakedEnv = {
 };
 
 // Mock CDNs: only what the CSS and JS need at runtime (no README, unminified files or daily/).
-for (const env of Object.keys(ENV_SUFFIX)) {
+for (const env of Object.keys(packageDir)) {
   for (const dest of [`${repo}cdn-test/${env}`, `${site}/cdn/${env}`]) {
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(`${dest}/fonts`, { recursive: true });
@@ -197,13 +199,13 @@ const indent = (text, spaces) =>
     .split("\n")
     .map((line) => (line ? " ".repeat(spaces) + line : line))
     .join("\n");
-const fileFor = (id, env) => `${id}${ENV_SUFFIX[env]}.html`;
+const fileFor = (id, env) => env === "local" ? `${id}.html` : `${id}.${env}.html`;
 
 const assetBase = (page, env) =>
   ({
-    package: env === "qa" ? "qualified-qa/" : "qualified/",
-    "test-cdn": `${TEST_CDN_ORIGIN}/${env}/`,
-    "prod-cdn": `cdn/${env}/`,
+    package: packageEnv(env) === "qa" ? "qualified-qa/" : "qualified/",
+    "test-cdn": `${TEST_CDN_ORIGIN}/${packageEnv(env)}/`,
+    "prod-cdn": `cdn/${packageEnv(env)}/`,
   })[page.assets];
 
 const inlineInit = /\n[ ]*<script type="text\/javascript">\n(?:(?!<\/script>)[\s\S])*?qualified\.sentinel\.init\(\);\n[ ]*<\/script>\n/;
@@ -310,7 +312,7 @@ if (gtmRuntime.split("__PASTURE_GTM_CONTAINER__").length !== 2) fail("mock-gtm.j
 const gtmDir = `${repo}cdn-test/gtm`;
 rmSync(gtmDir, { recursive: true, force: true });
 mkdirSync(gtmDir, { recursive: true });
-for (const env of Object.keys(ENV_SUFFIX)) {
+for (const env of environmentOrder) {
   const { baseUrl, token } = environments[env];
   for (const gtmHead of ["page", "gtm"]) {
     const id = gtmContainerId(env, gtmHead);
@@ -415,8 +417,8 @@ function buildPage(id, env) {
 
   html = html
     .replace('<html lang="en" data-page="hosted">', `<html lang="en" data-page="${id}" data-env="${env}">`)
-    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(page.title)}${env === "qa" ? " (QA)" : ""}</title>`)
-    .replace(/<p class="eyebrow">[^<]*<\/p>(\s*)<h1>[^<]*<\/h1>/, (_m, space) => `<p class="eyebrow">${escape(page.eyebrow)} · ${env === "qa" ? "QA" : "local"}</p>${space}<h1>${escape(page.h1)}</h1>`)
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${escape(page.title)}${env === "local" ? "" : ` (${ENV_NAMES[env]})`}</title>`)
+    .replace(/<p class="eyebrow">[^<]*<\/p>(\s*)<h1>[^<]*<\/h1>/, (_m, space) => `<p class="eyebrow">${escape(page.eyebrow)} · ${ENV_NAMES[env]}</p>${space}<h1>${escape(page.h1)}</h1>`)
     .replace(' data-nav="hosted" aria-current="page"', ' data-nav="hosted"')
     // Menu links stay in this page's environment.
     .replace(/href="([a-z-]+)\.html" data-nav="([a-z-]+)" data-local-only/g, (_m, file, nav) =>
@@ -424,12 +426,12 @@ function buildPage(id, env) {
     )
     .replace(/href="\.\/" data-nav="hosted"/, `href="./?env=${env}" data-nav="hosted"`);
 
-  // Sub-menu: the environment option, linking to this page's local/QA twin. Only published QA
+  // Sub-menu: the environment option, linking to this page's Local / QA / 642 variants. Only published QA
   // pages exist on GitHub Pages; nav.js disables the rest there.
   const environmentGroup = subNavGroup(
     "Environment:",
-    Object.keys(ENV_SUFFIX).map((name) => ({
-      text: name === "qa" ? "QA" : "Local",
+    environmentOrder.map((name) => ({
+      text: ENV_NAMES[name],
       href: fileFor(id, name),
       current: name === env,
       title: `${environments[name].label}`,
@@ -506,7 +508,7 @@ function buildPage(id, env) {
           ? `<code>${escape(environment.baseUrl)}/qualified-head.js?token=</code>`
           : `<code>${escape(info.head)}${page.init === "params" ? "?" + escape(initParams(envInitOptions(env))) : ""}</code>`,
       ),
-      row("Widget talks to", `<code>${escape(bakedEnv[env].host)}</code>, <code>${escape(bakedEnv[env].wsHost)}</code>`),
+      row("Widget talks to", `<code>${escape(bakedEnv[packageEnv(env)].host)}</code>, <code>${escape(bakedEnv[packageEnv(env)].wsHost)}</code>`),
       row(
         "Inline init",
         page.init === true
@@ -519,7 +521,7 @@ function buildPage(id, env) {
       row("Exported / built", `${escape(info.exportedAt)} / ${escape(info.build?.builtAt)}`),
       ]),
       '          <p class="harness__note">Reset between rows with a fresh incognito window: Piper remembers dock choices.' +
-        (page.kind === "gtm" ? "</p>" : ` <a href="${packageDir[env] === pkg ? "qualified" : "qualified-qa"}/README.md">Package README</a></p>`),
+        (page.kind === "gtm" ? "</p>" : ` <a href="${packageDir[packageEnv(env)] === pkg ? "qualified" : "qualified-qa"}/README.md">Package README</a></p>`),
       "        </section>",
     ].join("\n"),
   );
@@ -531,7 +533,7 @@ function buildPage(id, env) {
 }
 
 const written = [];
-for (const env of Object.keys(ENV_SUFFIX)) for (const id of Object.keys(PAGES)) written.push(buildPage(id, env));
+for (const env of environmentOrder) for (const id of Object.keys(PAGES)) written.push(buildPage(id, env));
 console.log(`Package: ${flagOn ? "flag on" : "flag off"} README, inline init snapshot ${settings}`);
 console.log(`QA bundle talks to ${qaEnv.host} (${qaEnv.wsHost})`);
 console.log(`Wrote ${written.length} pages: ${written.join(", ")}`);

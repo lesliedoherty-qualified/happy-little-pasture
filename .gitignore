@@ -17,6 +17,9 @@ site/gtm-docking-in-gtm.html
 site/cdn-host.qa.html
 site/gtm.qa.html
 site/gtm-docking-in-gtm.qa.html
+site/cdn-host.642.html
+site/gtm.642.html
+site/gtm-docking-in-gtm.642.html
 # The QA package is committed like a customer's self-hosted deploy, minus the debug copies.
 site/qualified-qa/**/*.unminified.*
 

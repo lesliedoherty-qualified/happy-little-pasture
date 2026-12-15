@@ -5,7 +5,7 @@ A fake company website ("Llamalytics") for testing Qualified Piper installs, the
 from the same files:
 
 - **Locally** with a small Express server, pointed at your local fireball.
-- **On GitHub Pages**, pointed at private dev / QA, `app1.qualified-dev.com` (team 642).
+- **On GitHub Pages**, pointed at `app1.qualified-dev.com` (QA = team 3, 642 = team 642).
 
 The copy is corporate jargon with Bob Ross mixed in. The art is llamas with perms.
 
@@ -22,8 +22,8 @@ npm start           # http://localhost:4600
 off, so a reload always picks up an edit. Set `PORT` to use another port.
 
 By default, a page served from `localhost` loads Piper from local fireball (`env=local` in
-[site/config.js](site/config.js): `http://localhost:34214`, team 1). Add `?env=qa` to load
-team 642 from `app1.qualified-dev.com` instead.
+[site/config.js](site/config.js): `http://localhost:34214`, team 1). Use `?env=qa` for team 3
+or `?env=642` for team 642. Run `mise exec -- node --test` to check the environment routes.
 
 ## Publish it on GitHub Pages
 
@@ -40,21 +40,20 @@ team 642 from `app1.qualified-dev.com` instead.
    [workflow](.github/workflows/pages.yml) publishes `site/` on every push to `main`. The site is
    at `https://<you>.github.io/happy-little-pasture/`.
 
-## Connect team 642 (QA, app1.qualified-dev.com)
+## Connect the QA teams (app1.qualified-dev.com)
 
 1. **Token.** Copy the token from the install snippet at
    `https://app1.qualified-dev.com/settings/setup` (the `qualified.js?token=...` value) into
-   `environments.qa.token` in [site/config.js](site/config.js). Commit and push. The token is
+   `environments.qa.token` (team 3) or `environments["642"].token` (team 642) in
+   [site/config.js](site/config.js). Regenerate the self-hosted pages after changing tokens. The token is
    public: it ships in every customer's page source. To try it before committing, add
-   `?token=<token>` to the URL. Team 642's widget token is already set: `oZmyapJibDbNgGvo`.
+   `?token=<token>` to the URL. Both widget tokens are already set.
    The 24-character Demo Tool API Token on Backstage's Demo Utilities tab is a different,
    private token for the Chrome extension. `qualified.js` answers it with an empty `;`, and it
    doesn't belong in this public repo.
-2. **Allowlisted domains.** Team 642 already has an allowlist (test-environment setup added the
-   test-site domain), so Piper won't load anywhere else until you add your domains. In Backstage,
-   edit team 642's **allowlisted domains** and add:
+2. **Allowlisted domains.** For each team that restricts domains, check that its allowlist includes:
    - `<you>.github.io` for GitHub Pages
-   - `localhost:4600` if you also want `?env=qa` from the local server
+   - `localhost:4600` if you also want to use QA teams from the local server
 3. Open the GitHub Pages URL. Off localhost, the page defaults to `env=qa`.
 
 Local team 1: if its allowlist is empty, every domain is allowed. If it has entries, add
@@ -71,11 +70,11 @@ it:
 - The QA pages that work from github.io (`publish: true` in
   [scripts/self-hosted/pages.mjs](scripts/self-hosted/pages.mjs)): `self-hosted.qa.html`,
   `self-hosted-no-init.qa.html`, `self-hosted-token-head.qa.html`, `self-hosted-params.qa.html` and
-  `cdn-host-prod.qa.html`.
+  `cdn-host-prod.qa.html` for team 3, plus the matching `.642.html` pages for team 642.
 - `site/cdn/qa/` for the Prod CDN page.
 
 To update what Pages serves: `npm run self-hosted -- --export`, then commit `site/qualified-qa/`,
-the five `.qa.html` pages and `site/cdn/qa/`, and push. Re-exports change the head, widget and CSS
+both sets of five pages (`.qa.html` and `.642.html`) and `site/cdn/qa/`, and push. Re-exports change the head, widget and CSS
 filenames, so commit the deletions too.
 
 Local pages, the test CDN page and the GTM pages need localhost, so they stay git-ignored. On
@@ -146,9 +145,10 @@ green for AlpacalpyseForce, and the brand blue for Hosted and the component page
 | GTM | `gtm.html` (docking script in `<head>`) / `gtm-docking-in-gtm.html` (docking script inside the GTM tag) | AlpacalpyseForce sunset |
 | Components | A sub-menu that opens on click: **All components** (`library.html`, a card per component page with a live preview), then the pages in alphabetical order: **Calendar** (`calendar.html`, the booker's timeline entries), **Cards** (`cards.html`, shared offer and shared content cards), **Cold start questions** (`cold-start.html`, the suggestions above the composer), **Composer** (`composer.html`, where the visitor types), **Form fields** (`form-fields.html`, every field request state by display mode and theme), **Meeting booker** (`components.html`, the booker before and after QAI-6749), **Messages** (`messages.html`, the chat timeline in eight conversations), **Multimodal** (`multimodal.html`, the messenger markup for QAI-6788's header hooks), **Post-call survey** (`survey.html`, the rating pill and feedback form), **Presented content** (`presented.html`, deck, video and slide cards) and **Preview bubble** (`preview.html`, the pounce beside the collapsed messenger) | Brand blue |
 
-- **Environment: Local | QA** (in the page sub-menu) switches environment. On Hosted it sets
-  `?env=` and keeps your other query parameters. Every generated page has a QA twin, `<page>.qa.html`, using team 642's token and a
-  QA copy of the bundle in `site/qualified-qa/`. That copy has the widget's baked-in API, WebSocket
+- **Environment: Local | QA | 642** (in the page sub-menu) switches teams. On Hosted it sets
+  `?env=` and keeps test parameters, clearing any manual token or host override. Every generated
+  page has a `<page>.qa.html` (team 3) and `<page>.642.html` (team 642) version. Both share the
+  QA bundle in `site/qualified-qa/`. That copy has the widget's baked-in API, WebSocket
   and CDN hosts swapped for QA's, as a package downloaded from QA would have. QA's values are
   fetched from QA's `qualified.js` on each build, with
   [scripts/self-hosted/qa-environment.json](scripts/self-hosted/qa-environment.json) as the
@@ -210,15 +210,14 @@ green for AlpacalpyseForce, and the brand blue for Hosted and the component page
   on a 1440px screen the docked page (1040px) keeps the full bar and a 1280px screen (880px) gets
   the Menu button. [site/js/nav.js](site/js/nav.js) checks the button's CSS, not `matchMedia`,
   which docking doesn't rewrite.
-- Generated pages are git-ignored. Off localhost (GitHub Pages) their menu links are disabled.
+- Only local builds, the mock GTM pages and the test CDN are disabled on GitHub Pages.
 - Names, H1s and eyebrows for the generated pages are in
   [scripts/self-hosted/pages.mjs](scripts/self-hosted/pages.mjs). Colours are the
   `html[data-page]` blocks in [site/css/site.css](site/css/site.css). The menu is static HTML;
   [site/js/nav.js](site/js/nav.js) only sets attributes on the Hosted page, so it never moves the
   layout.
-- On QA, team 642 currently shows no messenger on this site with a plain install (Hosted,
-  1. Head, no init, 2. Head with token). Pages with the copied init, inline or as params, still show it docked, because that init starts
-  docked by default. QA runs master, so its `docking.js?token=` doesn't embed saved settings yet.
+- Compare Theme settings on Hosted with `install=head-token` or Self-hosted 2. Self-hosted 3,
+  Self-hosted 4 and the CDN page use their own fixed parameters or init instead.
 
 ## Piper data inspector
 
@@ -322,7 +321,7 @@ panel says "not available" if it's missing. It's only set once the widget has co
 
 | Parameter | Values | What it does |
 | --- | --- | --- |
-| `env` | `local`, `qa` | Which environment in `config.js`. |
+| `env` | `local`, `qa`, `642` | Local team 1, QA team 3 or QA team 642. |
 | `install` | `snippet` (default), `head`, `head-token`, `recommended` | How Piper is installed (below). |
 | `docking_<option>` | for example `docking_showSkeleton=0` | Passed through to `qualified-head.js`. Adds a head script with `docking_autoInit=1` if there isn't one. |
 | `sync` | `1` | Loads `qualified.js` without `async` (the sync snippet). |
@@ -381,12 +380,12 @@ FIREBALL=~/_Server/qualified/<worktree> npm run self-hosted -- --export
 The manual checklist is in
 `~/_Server/qualified/.cursor/projects/pinned-onboarding-rendering/QAI-6672-self-hosted-validations.md`.
 
-## Comparing pinned and not pinned
+## Comparing the two QA Themes
 
-1. Open `https://<you>.github.io/happy-little-pasture/` (team 642, master's theme-level pinned).
-2. In `app1.qualified-dev.com` as team 642, turn the theme's **Pinned** on, save, then **Reset
-   visitor and reload**. Repeat with Pinned off.
-3. Do the same on `http://localhost:4600/` against local team 1, where the POC settings apply.
+1. Open `https://<you>.github.io/happy-little-pasture/?env=642&install=head-token&q_state=false`.
+2. Select **QA** to load team 3 on the same page. Select **642** to switch back.
+3. With the flag on and both teams set to Pinned + Opened, compare **Pin beneath my header**
+   on team 3 against full-height docking on 642. The switch does not set the flag or change either Theme.
 
 Both pages are the same HTML, so any layout difference comes from Piper and its settings.
 

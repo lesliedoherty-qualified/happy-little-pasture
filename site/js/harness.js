@@ -38,6 +38,10 @@
         values.map(function (value) {
           var change = {};
           change[key] = value;
+          if (key === "env") {
+            change.token = null;
+            change.host = null;
+          }
           return value === current
             ? el("strong", { class: "harness__chip harness__chip--on", text: value })
             : el("a", { class: "harness__chip", href: withParams(change), text: value });
