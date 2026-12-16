@@ -1,0 +1,110 @@
+/* Scoped to the mock reply inside the messenger's shadow root. */
+.pricing-reply {
+  --accent: #164fce;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  flex: none;
+  gap: 12px;
+  color: #152229;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pricing-reply .plan {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #dae1ed;
+  border-top: 4px solid var(--accent);
+  border-radius: 14px;
+}
+
+.pricing-reply .plan-heading,
+.pricing-reply .plan-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.pricing-reply .plan-heading {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pricing-reply h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.pricing-reply .plan-badge {
+  background: #d7f8ef;
+  color: #075949;
+  padding: 3px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.pricing-reply .plan-price {
+  margin-top: 8px;
+  line-height: 1.15;
+}
+
+.pricing-reply strong {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.pricing-reply del {
+  font-size: 18px;
+  color: #526173;
+}
+
+.pricing-reply .plan-terms,
+.pricing-reply [role="status"] {
+  color: #47576a;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pricing-reply [role="status"]:empty {
+  display: none;
+}
+
+.pricing-reply button {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pricing-reply .plan button {
+  margin-top: 10px;
+  background: var(--accent);
+  color: white;
+}
+
+.pricing-reply .plan button:hover {
+  background: #113ba1;
+}
+
+.pricing-reply .pricing-link {
+  justify-self: start;
+  background: transparent;
+  color: var(--accent);
+  text-decoration: underline;
+  padding-inline: 0;
+}
+
+.pricing-reply button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

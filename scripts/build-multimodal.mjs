@@ -108,6 +108,10 @@ ${states.map(({ id, label }) => `    <!-- ${label} -->\n    <template id="state-
           const value = params.get(hook);
           if (value) host.style.setProperty("--q-" + hook, value);
         }
+        // Only the Pricing cards lab adds a fictional reply to the captured conversation.
+        if (params.get("demo") === "pricing" && ["sidebar", "docked", "mobile"].includes(state)) {
+          import("./pricing.js").then(({ showPricing }) => showPricing(host.shadowRoot, params.get("example")));
+        }
       })();
     </script>
   </body>

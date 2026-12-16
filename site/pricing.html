@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" data-page="pricing">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pricing cards | Llamalytics</title>
+    <link rel="icon" href="img/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/site.css" />
+    <style>
+      .hero--lab { padding-block: 32px; }
+      .hero--lab .wrap, .wrap.lab { max-width: 1056px; }
+      .lab__intro { margin: 0; }
+      .lab {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+        grid-template-areas: "controls frame" "notes frame";
+        align-items: start;
+        grid-template-rows: auto 1fr;
+        gap: 28px 48px;
+        padding-block: 32px 64px;
+      }
+      .lab__controls {
+        grid-area: controls;
+        display: grid;
+        gap: 20px;
+        padding: 22px;
+        border-radius: var(--radius);
+        background: var(--paper);
+        box-shadow: var(--shadow);
+      }
+      fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+      legend { font-weight: 700; padding: 0 0 8px; }
+      .choices { display: flex; gap: 8px; flex-wrap: wrap; }
+      .choices label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.93rem;
+        padding: 8px 12px;
+        border: 1px solid var(--sand);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .choices label:has(:checked) {
+        border-color: var(--brand-blue-deep);
+        color: var(--brand-blue-deep);
+        background: var(--brand-ice);
+      }
+      .choices input { accent-color: var(--brand-blue-deep); margin: 0; }
+      figure { grid-area: frame; margin: 0; }
+      figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+      figcaption a { color: var(--brand-blue-deep); }
+      /* Keep desktop captures above Panda's 767px mobile breakpoint. Crop the empty
+         page to the left of the messenger, not the right-aligned messenger itself. */
+      .viewport {
+        display: flex;
+        justify-content: flex-end;
+        overflow: hidden;
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        background: var(--paper);
+      }
+      .viewport:has(iframe[width="375"]) { max-width: 375px; margin: auto; }
+      iframe { flex: none; height: 700px; border: none; }
+      @media (max-width: 507px) {
+        iframe { width: 100%; }
+      }
+      .notes { grid-area: notes; }
+      .notes h2 { font-size: 1.6rem; }
+      .notes p { color: var(--ink-soft); }
+      .notes strong { color: var(--ink); }
+      @media (max-width: 850px) {
+        .wrap.lab { max-width: 508px; grid-template-columns: 100%; grid-template-areas: "controls" "frame" "notes"; }
+        .lab__controls { padding: 16px; gap: 12px; }
+        .choices label { padding: 7px 9px; }
+      }
+    </style>
+    <script src="multimodal/states.js"></script>
+    <script src="js/nav.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="./">
+          <img src="img/logo.svg" width="40" height="40" alt="" />
+          <span>Llamalytics</span>
+        </a>
+        <!-- Below 1040px (a docked page, a tablet or a phone) the links fold into this menu (site/js/nav.js). -->
+        <button type="button" class="site-nav__burger" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav class="site-nav" id="site-nav" aria-label="Test pages">
+          <div class="site-nav__links">
+            <a href="./" data-nav="hosted">Hosted</a>
+            <div class="site-nav__menu" data-nav-menu>
+              <button type="button" class="site-nav__toggle" data-nav="self-hosted-menu" aria-expanded="false" aria-controls="self-hosted-menu">Self-hosted</button>
+              <ul class="site-nav__dropdown" id="self-hosted-menu" popover="manual">
+                <li><a href="self-hosted-no-init.html" data-nav="self-hosted-no-init" data-local-only data-published="self-hosted-no-init.qa.html">1. Head, no init</a></li>
+                <li><a href="self-hosted-token-head.html" data-nav="self-hosted-token-head" data-local-only data-published="self-hosted-token-head.qa.html">2. Head with token</a></li>
+                <li><a href="self-hosted-params.html" data-nav="self-hosted-params" data-local-only data-published="self-hosted-params.qa.html">3. Head with params</a></li>
+                <li><a href="self-hosted.html" data-nav="self-hosted" data-local-only data-published="self-hosted.qa.html">4. Head, no token + docking.init()</a></li>
+              </ul>
+            </div>
+            <a href="cdn-host.html" data-nav="cdn-host" data-local-only data-published="cdn-host-prod.qa.html">CDN host</a>
+            <a href="gtm.html" data-nav="gtm" data-local-only>GTM</a>
+          </div>
+          <div class="site-nav__menu" data-nav-menu>
+            <button type="button" class="site-nav__toggle" data-nav="components" aria-expanded="false" aria-controls="components-menu" aria-current="true">Components</button>
+            <ul class="site-nav__dropdown" id="components-menu" popover="manual">
+              <li><a href="library.html" data-nav="library">All components</a></li>
+              <li><a href="calendar.html" data-nav="calendar">Calendar</a></li>
+              <li><a href="cards.html" data-nav="cards">Cards</a></li>
+              <li><a href="cold-start.html" data-nav="cold-start">Cold start questions</a></li>
+              <li><a href="composer.html" data-nav="composer">Composer</a></li>
+              <li><a href="form-fields.html" data-nav="form-fields">Form fields</a></li>
+              <li><a href="components.html" data-nav="booker">Meeting booker</a></li>
+              <li><a href="messages.html" data-nav="messages">Messages</a></li>
+              <li><a href="multimodal.html" data-nav="multimodal">Multimodal</a></li>
+              <li><a href="survey.html" data-nav="survey">Post-call survey</a></li>
+              <li><a href="presented.html" data-nav="presented">Presented content</a></li>
+              <li><a href="preview.html" data-nav="preview">Preview bubble</a></li>
+              <li><a href="pricing.html" data-nav="pricing" aria-current="page">Pricing cards</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero hero--lab">
+        <div class="wrap">
+          <p class="eyebrow">Rich Piper Components · UI concept</p>
+          <h1>Pricing cards</h1>
+          <p class="lab__intro">What could a pricing answer look like inside the messenger? Try a plan below. Prices are fictional and the buttons only preview what would happen.</p>
+        </div>
+      </section>
+      <div class="wrap lab">
+        <form class="lab__controls" id="controls">
+          <fieldset>
+            <legend>Bob’s reply</legend>
+            <div class="choices">
+              <label><input type="radio" name="example" value="offer" checked /> Pro discount</label>
+              <label><input type="radio" name="example" value="compare" /> All four plans</label>
+              <label><input type="radio" name="example" value="sales" /> Contact sales</label>
+              <label><input type="radio" name="example" value="fallback" /> Link fallback</label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Messenger</legend>
+            <div class="choices">
+              <label><input type="radio" name="state" value="sidebar" checked /> Sidebar</label>
+              <label><input type="radio" name="state" value="docked" /> Docked</label>
+              <label><input type="radio" name="state" value="mobile" /> Mobile</label>
+            </div>
+          </fieldset>
+        </form>
+
+        <figure>
+          <figcaption><span id="caption"></span><a id="open" target="_blank" rel="noopener">Open frame</a></figcaption>
+          <div class="viewport">
+            <iframe id="preview" title="Pricing cards in Bob Llama’s conversation"></iframe>
+          </div>
+        </figure>
+
+        <section class="notes">
+          <h2>Rich Piper Components</h2>
+          <p>Instead of sending visitors away to compare plans, Piper could answer with a card right in the conversation. Visitors could choose a plan or keep asking questions.</p>
+          <p><strong>Who sets the price?</strong> Piper would select a product. The company’s catalog would supply the price, billing terms, promotion and destination. If the offer expires or the data is missing, Piper would share the pricing page.</p>
+          <p><strong>What could we reuse?</strong> A customer story or event card could use the same message format, styling and link fallback. Each card would count views only when visible and track its own clicks separately from completed signups.</p>
+          <small id="source"></small>
+        </section>
+      </div>
+    </main>
+    <script>
+      const controls = document.getElementById("controls");
+      const initial = new URLSearchParams(location.search);
+      for (const radio of controls.querySelectorAll("input")) {
+        if (initial.get(radio.name) === radio.value) radio.checked = true;
+      }
+      document.getElementById("source").textContent =
+        `Static messenger from fireball ${window.PASTURE_MULTIMODAL.sha}. Only the pricing reply is a mockup.`;
+
+      function render() {
+        const query = new URLSearchParams(new FormData(controls));
+        const frame = document.getElementById("preview");
+        const state = query.get("state");
+        const src = `multimodal/frame.html?demo=pricing&${query}`;
+        frame.width = state === "mobile" ? 375 : 768;
+        frame.src = src;
+        document.getElementById("open").href = src;
+        document.getElementById("caption").textContent =
+          controls.querySelector('[name="state"]:checked').parentElement.textContent.trim() + " preview";
+        history.replaceState(null, "", `?${query}`);
+      }
+      controls.addEventListener("change", render);
+      render();
+    </script>
+  </body>
+</html>

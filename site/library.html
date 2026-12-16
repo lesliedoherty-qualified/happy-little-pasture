@@ -213,6 +213,7 @@
               <li><a href="survey.html" data-nav="survey">Post-call survey</a></li>
               <li><a href="presented.html" data-nav="presented">Presented content</a></li>
               <li><a href="preview.html" data-nav="preview">Preview bubble</a></li>
+              <li><a href="pricing.html" data-nav="pricing">Pricing cards</a></li>
             </ul>
           </div>
         </nav>
@@ -234,9 +235,8 @@
       <div class="wrap">
         <ul class="library__grid" id="library"></ul>
         <p class="library__note">
-          Previews are each page&rsquo;s own frame at 375px, scaled to fit. They&rsquo;re captured
-          from fireball master; each page says which commit, and its README section says how to
-          refresh it.
+          Previews use each page&rsquo;s own frame at 375px, scaled to fit. Pricing cards are
+          a UI concept inside a captured messenger. The other examples show Fireball captures.
         </p>
       </div>
     </main>
@@ -258,6 +258,7 @@
           bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.6 1 .6 1.7V16h6v-.5c0-.7 0-1.2.6-1.7A6 6 0 0 0 12 3z"/>',
           thumbs: '<path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 2 2v4h5.5a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.3 20H7"/>',
           bubble: '<path d="M6 4h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-5l-5 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/>',
+          tag: '<path d="M3 4h9l9 9-8 8-10-10z"/><circle cx="8" cy="9" r="1.5"/>',
         };
         const PAGES = [
           {
@@ -347,6 +348,14 @@
             preview: "preview/frame.html?state=text-long&layout=closed&still=1",
             icon: "bubble",
             accent: "var(--accent-purple)",
+          },
+          {
+            title: "Pricing cards",
+            text: "UI concept: compare plans, preview an offer or contact sales in chat.",
+            href: "pricing.html",
+            preview: "multimodal/frame.html?demo=pricing&state=mobile&example=offer",
+            icon: "tag",
+            accent: "var(--accent-teal)",
           },
         ];
         const svg = (paths, color) =>
